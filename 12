@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>凌晨两点的屏幕光 | 大学生手机使用数据新闻</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #0a0a0f;
+            --bg-section: #0f0f1a;
+            --bg-card: rgba(20, 20, 35, 0.8);
+            --text-primary: #e8e8f0;
+            --text-secondary: #a0a0b8;
+            --text-muted: #606070;
+            --accent: #6b8cff;
+            --accent-pink: #ff6b9d;
+            --accent-warm: #ff9f43;
+            --accent-cyan: #00d4aa;
+            --accent-gold: #ffd700;
+            --border: rgba(107, 140, 255, 0.15);
+            --glow: rgba(107, 140, 255, 0.3);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.8;
+        }
+        .hero {
+            height: 100vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(107,140,255,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(255,107,157,0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 0%, rgba(0,212,170,0.05) 0%, transparent 50%);
+            z-index: 1;
+        }
+        .phone-glow {
+            position: absolute;
+            width: 300px;
+            height: 500px;
+            border-radius: 40px;
+            background: linear-gradient(180deg, rgba(107,140,255,0.1), rgba(255,107,157,0.05));
+            filter: blur(60px);
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-30px) rotate(2deg); }
+        }
+        .particles {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: var(--accent);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: particle-rise 8s linear infinite;
+        }
+        @keyframes particle-rise {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            padding: 0 24px;
+        }
+        .hero-label {
+            display: inline-block;
+            font-size: 12px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-bottom: 32px;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 0.5s forwards;
+        }
+        .hero h1 {
+            font-family: 'Noto Serif SC', serif;
+            font-size: clamp(2rem, 6vw, 4rem);
+            font-weight: 900;
+            line-height: 1.3;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, #fff 0%, #a0a8ff 50%, #ff9fd4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 0.8s forwards;
+        }
+        .hero-subtitle {
+            font-size: clamp(1rem, 1.5vw, 1.2rem);
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 40px;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 1.1s forwards;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .scroll-hint {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            font-size: 12px;
+            letter-spacing: 2px;
+            animation: bounce 2s infinite;
+            z-index: 2;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+        .nav-dots {
+            position: fixed;
+            right: 24px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .nav-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--border);
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        .nav-dot.active {
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--accent);
+            transform: scale(1.3);
+        }
+        .nav-dot::after {
+            content: attr(data-label);
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 11px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        .nav-dot:hover::after { opacity: 1; }
+        .section {
+            min-height: 100vh;
+            padding: 80px 24px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .section-inner {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .section-label {
+            font-size: 11px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .section-label::before {
+            content: '';
+            width: 40px;
+            height: 1px;
+            background: var(--accent);
+        }
+        .section h2 {
+            font-family: 'Noto Serif SC', serif;
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 700;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+        .section-intro {
+            font-size: clamp(1rem, 1.5vw, 1.15rem);
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin-bottom: 48px;
+            line-height: 2;
+        }
+        .highlight { color: var(--accent-warm); font-weight: 700; }
+        .highlight-cyan { color: var(--accent-cyan); font-weight: 700; }
+        .highlight-gold { color: var(--accent-gold); font-weight: 700; }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-pink), var(--accent-cyan));
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        .card.visible::before { opacity: 1; }
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+        .card-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+        .chart-container {
+            position: relative;
+            height: 350px;
+            width: 100%;
+        }
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 24px;
+        }
+        @media (max-width: 768px) {
+            .chart-grid { grid-template-columns: 1fr; }
+            .chart-container { height: 280px; }
+            .nav-dots { display: none; }
+        }
+        .stat-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+        }
+        .stat-number {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent), var(--accent-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        .keyword-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            padding: 32px;
+        }
+        .keyword-tag {
+            padding: 8px 20px;
+            border-radius: 24px;
+            font-size: 0.9rem;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            transition: all 0.3s;
+            cursor: default;
+            position: relative;
+        }
+        .keyword-tag:hover {
+            transform: scale(1.1);
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--glow);
+        }
+        .keyword-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--accent-warm);
+            color: #fff;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+        .dialogue-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            position: relative;
+            padding-left: 40px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .dialogue-container::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--accent), var(--accent-pink), var(--accent-warm));
+        }
+        .bubble {
+            position: relative;
+            padding: 20px 24px;
+            border-radius: 20px;
+            max-width: 80%;
+            opacity: 0;
+            transform: translateY(20px);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+        .bubble-left {
+            align-self: flex-start;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 4px;
+        }
+        .bubble-right {
+            align-self: flex-end;
+            background: linear-gradient(135deg, rgba(107,140,255,0.15), rgba(255,107,157,0.1));
+            border: 1px solid rgba(107,140,255,0.3);
+            border-bottom-right-radius: 4px;
+        }
+        .bubble-author {
+            font-size: 0.75rem;
+            color: var(--accent);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        .motivation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .motivation-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        .motivation-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--card-color, var(--accent));
+        }
+        .motivation-rank {
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--card-color, var(--accent));
+            opacity: 0.15;
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            line-height: 1;
+        }
+        .motivation-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+        .motivation-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+        .motivation-bar {
+            margin-top: 16px;
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .motivation-bar-fill {
+            height: 100%;
+            background: var(--card-color, var(--accent));
+            border-radius: 3px;
+            width: 0;
+            transition: width 1.5s ease-out;
+        }
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-pink), var(--accent-cyan));
+            z-index: 1000;
+            width: 0%;
+            transition: width 0.1s;
+        }
+        .conclusion-box {
+            background: linear-gradient(135deg, rgba(107,140,255,0.08), rgba(255,107,157,0.05));
+            border: 1px solid rgba(107,140,255,0.2);
+            border-radius: 20px;
+            padding: 48px;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .conclusion-box h3 {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+        }
+        .conclusion-box p {
+            color: var(--text-secondary);
+            line-height: 2;
+            font-size: 1rem;
+        }
+        footer {
+            padding: 60px 24px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+        }
+        .fade-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s ease-out;
+        }
+        .fade-left {
+            opacity: 0;
+            transform: translateX(-40px);
+            transition: all 0.8s ease-out;
+        }
+        .fade-right {
+            opacity: 0;
+            transform: translateX(40px);
+            transition: all 0.8s ease-out;
+        }
+        .visible {
+            opacity: 1 !important;
+            transform: translate(0, 0) !important;
+        }
+        .quote-block {
+            border-left: 3px solid var(--accent);
+            padding-left: 24px;
+            margin: 32px 0;
+            font-style: italic;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            line-height: 2;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s ease-out;
+        }
+        .quote-block.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .data-note {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 16px;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+    
+    <div class="nav-dots">
+        <div class="nav-dot active" data-label="封面" onclick="scrollToSection(0)"></div>
+        <div class="nav-dot" data-label="呈现" onclick="scrollToSection(1)"></div>
+        <div class="nav-dot" data-label="深夜" onclick="scrollToSection(2)"></div>
+        <div class="nav-dot" data-label="对话" onclick="scrollToSection(3)"></div>
+        <div class="nav-dot" data-label="动机" onclick="scrollToSection(4)"></div>
+        <div class="nav-dot" data-label="结语" onclick="scrollToSection(5)"></div>
+    </div>
+
+    <!-- HERO -->
+    <section class="hero" id="section-0">
+        <div class="hero-bg"></div>
+        <div class="phone-glow"></div>
+        <div class="particles" id="particles"></div>
+        <div class="hero-content">
+            <div class="hero-label">数据新闻可视化作品</div>
+            <h1>凌晨两点的屏幕光</h1>
+            <p class="hero-subtitle">当手机成为身体的延伸，当深夜的屏幕亮过台灯——<br>我们追踪了37位大学生的一天，试图回答那个古老的问题：<br><strong style="color:var(--text-primary)">时间都去哪儿了？</strong></p>
+        </div>
+        <div class="scroll-hint">
+            <span>向下滚动</span>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M5 12l7 7 7-7"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- SECTION 1 -->
+    <section class="section" id="section-1" style="background: var(--bg-section);">
+        <div class="section-inner">
+            <div class="section-label fade-up">第一章 · 呈现</div>
+            <h2 class="fade-up">被屏幕切割的一天</h2>
+            <p class="section-intro fade-up">
+                一天24小时，睡眠6.8小时，学习3小时，而手机——<span class="highlight">6小时</span>。<br>
+                这不是某个极端个案，而是我们调查中大学生的平均画像。当手机使用时长逼近甚至超越学习时间的两倍，我们不得不问：那些滑动屏幕的指尖，究竟在寻找什么？
+            </p>
+            
+            <div class="card fade-up">
+                <div class="card-title">⏱️ 一天时间的分配</div>
+                <div class="card-desc">手机、学习、睡眠——三项占据大学生一天绝大部分时间的活动对比</div>
+                <div class="chart-container" id="activityChart"></div>
+                <div class="data-note">数据来源：调查问卷统计（N=37）</div>
+            </div>
+            
+            <div class="card fade-up">
+                <div class="card-title">📱 手机使用时长分布</div>
+                <div class="card-desc"><span class="highlight">超过六成</span>的大学生每天使用手机超过5小时，近四分之一超过8小时</div>
+                <div class="chart-container" id="durationChart"></div>
+                <div class="data-note">数据来源：调查问卷统计</div>
+            </div>
+            
+            <div class="card fade-up">
+                <div class="card-title">🕐 全天时段使用频率热力图</div>
+                <div class="card-desc">从清晨到深夜，手机从未真正离开。晚间20:00-22:00达到峰值，但令人惊讶的是，<span class="highlight-cyan">凌晨0:00-2:00仍有近半数人"经常"使用手机</span></div>
+                <div class="chart-container" id="heatmapChart"></div>
+                <div class="data-note">数据来源：调查问卷第2题时段统计（N=37）</div>
+            </div>
+            
+            <div class="chart-grid">
+                <div class="card fade-left">
+                    <div class="card-title">📲 APP类型使用率</div>
+                    <div class="card-desc">社交与音视频类APP占据绝对主导，使用率均超过60%</div>
+                    <div class="chart-container" id="appTypeChart"></div>
+                </div>
+                <div class="card fade-right">
+                    <div class="card-title">🔝 具体APP使用详情</div>
+                    <div class="card-desc">微信以63.41%的占比一骑绝尘，抖音位居第二</div>
+                    <div class="chart-container" id="specificAppChart"></div>
+                </div>
+            </div>
+            
+            <div class="quote-block fade-up">
+                "我上课时基本不用手机"——调查中仅有2人选择了这个选项。其余35人，手机是课堂上的"隐形同桌"。
+            </div>
+            
+            <div class="card fade-up">
+                <div class="card-title">🎓 课堂上的手机在做什么？</div>
+                <div class="card-desc">上课使用手机的主要目的分布</div>
+                <div class="chart-container" id="classChart"></div>
+                <div class="data-note">数据来源：调查问卷第3题（N=37）</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section class="section" id="section-2" style="background: var(--bg-dark);">
+        <div class="section-inner">
+            <div class="section-label fade-up">第二章 · 深夜</div>
+            <h2 class="fade-up">当屏幕成为枕边人</h2>
+            <p class="section-intro fade-up">
+                54%的大学生在0点至2点之间入睡，25%在2点以后。而手机，是这场集体晚睡中最忠实的"共犯"。<br>
+                我们追踪了手机使用时长与入睡时间的关系，发现了一个令人警醒的线性规律：<span class="highlight">手机用得越久，睡得越晚。</span>
+            </p>
+            
+            <div class="card fade-up">
+                <div class="card-title">🌙 大学生的入睡与起床时间</div>
+                <div class="card-desc">深夜的屏幕光，推迟了入睡的时钟；而早晨的闹钟，似乎越来越难唤醒沉睡的身体</div>
+                <div class="chart-grid">
+                    <div>
+                        <div style="text-align:center; margin-bottom:16px; color:var(--accent); font-weight:600;">入睡时间分布</div>
+                        <div class="chart-container" id="sleepChart"></div>
+                    </div>
+                    <div>
+                        <div style="text-align:center; margin-bottom:16px; color:var(--accent-cyan); font-weight:600;">起床时间分布</div>
+                        <div class="chart-container" id="wakeChart"></div>
+                    </div>
+                </div>
+                <div class="data-note">数据来源：调查问卷统计</div>
+            </div>
+            
+            <div class="card fade-up">
+                <div class="card-title">📊 手机使用时长 vs 入睡/起床时间</div>
+                <div class="card-desc">随着手机使用时长的增加，平均入睡时间从00:17推迟到01:18，起床时间从07:15推迟到08:43</div>
+                <div class="chart-container" id="phoneSleepChart"></div>
+                <div class="data-note">数据来源：调查问卷交叉统计</div>
+            </div>
+            
+            <div class="quote-block fade-up">
+                深夜23:00-03:00，22人选择"听音乐、看剧、刷视频"作为最主要的手机使用动机。情绪释放，还是逃避孤独？
+            </div>
+            
+            <div class="card fade-up">
+                <div class="card-title">🌃 深夜使用手机的主要动机</div>
+                <div class="card-desc">当世界安静下来，手机成为情绪的出口</div>
+                <div class="chart-container" id="nightChart"></div>
+                <div class="data-note">数据来源：调查问卷第4题（N=37）</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section class="section" id="section-3" style="background: var(--bg-section);">
+        <div class="section-inner">
+            <div class="section-label fade-up">第三章 · 对话</div>
+            <h2 class="fade-up">"如果给熬夜玩手机的自己一个关键词……"</h2>
+            <p class="section-intro fade-up">
+                我们在问卷中留下了一道填空题。37个答案，37种深夜的心情。<br>
+                有人写"爽"，有人写"后悔"，有人写"空虚"。这些词语拼凑出一幅复杂的情感地图——<span class="highlight-gold">快乐与愧疚并存，释放与麻木交织。</span>
+            </p>
+            
+            <div class="card fade-up">
+                <div class="card-title">💬 熬夜后的心情关键词</div>
+                <div class="card-desc">点击词语查看出现次数</div>
+                <div class="keyword-cloud" id="keywordCloud"></div>
+                <div class="data-note">数据来源：调查问卷第7题开放填空（N=37）</div>
+            </div>
+            
+            <div class="card fade-up">
+                <div class="card-title">📱 深夜手机里的对话</div>
+                <div class="card-desc">基于真实问卷回答重构的对话场景</div>
+                <div class="dialogue-container" id="dialogueContainer">
+                    <div class="bubble bubble-left" data-delay="0">
+                        <div class="bubble-author">23:47 · 室友A</div>
+                        "再刷十分钟就睡……"
+                    </div>
+                    <div class="bubble bubble-right" data-delay="0.3">
+                        <div class="bubble-author">01:23 · 室友B</div>
+                        "我已经躺了两个小时了，根本睡不着，一直在看抖音。"
+                    </div>
+                    <div class="bubble bubble-left" data-delay="0.6">
+                        <div class="bubble-author">02:15 · 室友A</div>
+                        "爽是爽了，但明天早八……算了，先快乐再说。"
+                    </div>
+                    <div class="bubble bubble-right" data-delay="0.9">
+                        <div class="bubble-author">07:30 · 室友B</div>
+                        "后悔。非常后悔。但今晚可能还是一样。"
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stat-row fade-up">
+                <div class="stat-card">
+                    <div class="stat-number">8</div>
+                    <div class="stat-label">人选择"空虚"</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">4</div>
+                    <div class="stat-label">人选择"后悔"</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">3</div>
+                    <div class="stat-label">人选择"快乐"</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">3</div>
+                    <div class="stat-label">人选择"麻木"</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section class="section" id="section-4" style="background: var(--bg-dark);">
+        <div class="section-inner">
+            <div class="section-label fade-up">第四章 · 动机</div>
+            <h2 class="fade-up">我们为什么停不下来？</h2>
+            <p class="section-intro fade-up">
+                五种心理动机，37次排序。答案或许并不令人意外——<span class="highlight">"消除无聊"以16票位居第一</span>，成为大学生使用手机的最重要驱动力。<br>
+                但当我们深入数据，会发现一个更复杂的图景：社交需要、情绪调节、即时满足……这些动机编织成一张无形的网，让手指在屏幕上停不下来。
+            </p>
+            
+            <div class="card fade-up">
+                <div class="card-title">🎯 五种心理动机重要性排序</div>
+                <div class="card-desc">1=最重要，5=最不重要。统计各动机在不同排名位置获得的票数</div>
+                <div class="chart-container" id="motivationChart"></div>
+                <div class="data-note">数据来源：调查问卷第6题排序题（N=37）</div>
+            </div>
+            
+            <div class="motivation-grid">
+                <div class="motivation-card" style="--card-color: var(--accent-warm);" data-rank="1">
+                    <div class="motivation-rank">#1</div>
+                    <div class="motivation-title">🎮 消除无聊</div>
+                    <div class="motivation-desc">16人将其列为最重要动机。当课堂变得乏味、等待变得漫长、独处变得寂静，手机是最便捷的解药。</div>
+                    <div class="motivation-bar">
+                        <div class="motivation-bar-fill" data-width="43%"></div>
+                    </div>
+                </div>
+                <div class="motivation-card" style="--card-color: var(--accent);" data-rank="2">
+                    <div class="motivation-rank">#2</div>
+                    <div class="motivation-title">💬 社交需要</div>
+                    <div class="motivation-desc">8人将其列为最重要动机。微信、QQ、微博——手机是维系社交关系的数字脐带。</div>
+                    <div class="motivation-bar">
+                        <div class="motivation-bar-fill" data-width="22%"></div>
+                    </div>
+                </div>
+                <div class="motivation-card" style="--card-color: var(--accent-pink);" data-rank="3">
+                    <div class="motivation-rank">#3</div>
+                    <div class="motivation-title">🎭 情绪调节</div>
+                    <div class="motivation-desc">6人将其列为最重要动机。深夜的emo、白天的焦虑，屏幕里的内容成为情绪的缓冲垫。</div>
+                    <div class="motivation-bar">
+                        <div class="motivation-bar-fill" data-width="16%"></div>
+                    </div>
+                </div>
+                <div class="motivation-card" style="--card-color: var(--accent-gold);" data-rank="4">
+                    <div class="motivation-rank">#4</div>
+                    <div class="motivation-title">⚡ 即时满足</div>
+                    <div class="motivation-desc">4人将其列为最重要动机。短视频的下一个、游戏的下一关、购物的下一单——多巴胺的即时反馈。</div>
+                    <div class="motivation-bar">
+                        <div class="motivation-bar-fill" data-width="11%"></div>
+                    </div>
+                </div>
+                <div class="motivation-card" style="--card-color: var(--accent-cyan);" data-rank="5">
+                    <div class="motivation-rank">#5</div>
+                    <div class="motivation-title">📰 信息获取</div>
+                    <div class="motivation-desc">仅2人将其列为最重要动机。在信息爆炸的时代，"获取信息"反而成了最不被重视的动机。</div>
+                    <div class="motivation-bar">
+                        <div class="motivation-bar-fill" data-width="5%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card fade-up" style="margin-top: 32px;">
+                <div class="card-title">📲 不同类型APP的使用模式</div>
+                <div class="card-desc">社交与音视频类呈现"全天候频繁使用"特征，而学习类APP更多采用"单次集中使用"模式</div>
+                <div class="chart-container" id="patternChart"></div>
+                <div class="data-note">数据来源：调查问卷第5题（N=37）</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section class="section" id="section-5" style="background: var(--bg-section);">
+        <div class="section-inner">
+            <div class="conclusion-box fade-up">
+                <h3>🌅 天亮了，屏幕暗了</h3>
+                <p>
+                    6小时的平均使用时长，0点的平均入睡时间，"消除无聊"的首要动机——这些数据勾勒出一个被屏幕深度介入的大学生生活图景。<br><br>
+                    但数据之外，是那些无法被量化的瞬间：深夜刷到的一条共鸣的短视频、课堂上偷偷回复的重要消息、失眠时耳机里的那首歌。<br><br>
+                    手机不是敌人，它是工具、是窗口、是陪伴。但当它从"使用"变成"依赖"，从"选择"变成"本能"，或许我们需要重新思考：<br><br>
+                    <strong style="color:var(--text-primary)">不是手机偷走了时间，而是我们在逃避那些没有手机的时刻。</strong>
+                </p>
+            </div>
+            
+            <div style="text-align: center; margin-top: 48px; color: var(--text-muted); font-size: 0.85rem;" class="fade-up">
+                <p>数据来源：大学生手机使用行为调查问卷 | 样本量：37人</p>
+                <p style="margin-top: 8px;">可视化制作：数据新闻课程作品</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 数据新闻可视化课程作品 | 凌晨两点的屏幕光</p>
+    </footer>
+
+    <script>
+    const surveyData = {"phone_duration": {"2小时以下": 8.76, "2-5小时": 30.84, "5-8小时": 32.48, "8-10小时": 18.43, "10-13小时": 5.84, "13小时以上": 3.65}, "activity_time": {"平均手机使用时长": 6, "平均学习时长": 3, "平均睡眠时长": 6.8}, "app_usage": {"社交类": 62.96, "视频音频类": 62.04, "游戏类": 41.16, "学习类": 37.59, "购物类": 33.39, "工具类": 16.61, "教育类": 14.78, "生活服务类": 10.95, "运动健康类": 12.41, "资讯阅读类": 12.59}, "specific_app": {"微信": 63.41, "抖音": 14.05, "QQ": 8.21, "微博": 8.58, "小红书": 4.38, "其他": 1.37}, "time_slot_data": [{"slot": "0:00-2:00", "avg": 2.05, "counts": {"经常": 17, "偶尔": 11, "有时": 7, "从不": 2}}, {"slot": "2:00-4:00", "avg": 0.95, "counts": {"从不": 17, "偶尔": 10, "经常": 5, "有时": 5}}, {"slot": "4:00-6:00", "avg": 0.65, "counts": {"从不": 23, "偶尔": 8, "经常": 4, "有时": 2}}, {"slot": "6:00-8:00", "avg": 1.14, "counts": {"从不": 15, "偶尔": 10, "经常": 8, "有时": 4}}, {"slot": "8:00-10:00", "avg": 2.3, "counts": {"经常": 21, "有时": 8, "偶尔": 6, "从不": 2}}, {"slot": "10:00-12:00", "avg": 2.68, "counts": {"经常": 28, "有时": 7, "从不": 1, "偶尔": 1}}, {"slot": "12:00-14:00", "avg": 2.41, "counts": {"经常": 21, "有时": 10, "偶尔": 6}}, {"slot": "14:00-16:00", "avg": 2.62, "counts": {"经常": 25, "有时": 10, "偶尔": 2}}, {"slot": "16:00-18:00", "avg": 2.78, "counts": {"经常": 31, "有时": 4, "偶尔": 2}}, {"slot": "18:00-20:00", "avg": 2.89, "counts": {"经常": 33, "有时": 4}}, {"slot": "20:00-22:00", "avg": 2.95, "counts": {"经常": 35, "有时": 2}}, {"slot": "22:00-24:00", "avg": 2.84, "counts": {"经常": 32, "有时": 4, "偶尔": 1}}], "sleep_time": {"23点前": 5, "23-0点": 16, "0-2点": 54, "2点以后": 25}, "wake_time": {"6点前": 5, "6-7点": 15, "7-8点": 29, "8-9点": 20, "9点以后": 32}, "phone_sleep": {"<2小时": {"入睡": "00:17", "起床": "07:15"}, "2-5小时": {"入睡": "00:58", "起床": "08:21"}, "5-8小时": {"入睡": "01:05", "起床": "08:27"}, ">8小时": {"入睡": "01:18", "起床": "08:43"}}, "keywords": {"空虚": 8, "后悔": 4, "爽": 3, "快乐": 3, "麻木": 3, "睡不着": 2, "释放": 2, "疲倦": 1, "困=_=": 1, "累": 1, "习惯": 1, "头晕眼花": 1, "困": 1, "后悔+爽": 1, "当时快乐，事后后悔": 1, "快乐并忐忑": 1, "一般": 1, "爽就完事": 1, "放纵": 1}, "motivation_rank": {"社交需要": {"1": 8, "2": 10, "3": 13, "4": 5, "5": 1}, "信息获取": {"1": 2, "2": 5, "3": 3, "4": 13, "5": 14}, "情绪调节": {"1": 6, "2": 14, "3": 10, "4": 6, "5": 1}, "即时满足": {"1": 4, "2": 3, "3": 6, "4": 8, "5": 15}, "消除无聊": {"1": 16, "2": 5, "3": 5, "4": 5, "5": 6}}, "app_patterns": {"社交类": {"全天候": 25, "多次段": 11, "单次段": 1}, "音视频类": {"全天候": 19, "多次段": 16, "单次段": 2}, "游戏类": {"全天候": 6, "多次段": 11, "单次段": 13, "很少": 7}, "学习类": {"全天候": 3, "多次段": 10, "单次段": 13, "很少": 11}, "购物类": {"全天候": 3, "多次段": 10, "单次段": 13, "很少": 11}}, "class_purpose": {"消遣时间（刷短视频、看小说、打游戏）": 19, "辅助学习（查资料、记笔记、看课件）": 9, "社交聊天（微信、QQ）": 5, "处理其他事务（购物、看新闻等）": 2, "我上课时基本不用手机": 2}, "night_motivation": {"听音乐、看剧、刷视频（情绪释放/emo）": 22, "打游戏": 6, "社交聊天（和朋友夜聊）": 5, "其他": 4}};
+
+    // Particles
+    const particlesContainer = document.getElementById('particles');
+    for (let i = 0; i < 30; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDelay = Math.random() * 8 + 's';
+        p.style.animationDuration = (6 + Math.random() * 6) + 's';
+        particlesContainer.appendChild(p);
+    }
+
+    // Progress Bar
+    window.addEventListener('scroll', () => {
+        const scrollTop = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        document.getElementById('progressBar').style.width = (scrollTop / docHeight * 100) + '%';
+    });
+
+    // Nav Dots
+    function scrollToSection(index) {
+        document.getElementById('section-' + index).scrollIntoView({ behavior: 'smooth' });
+    }
+    const sections = document.querySelectorAll('.section, .hero');
+    const navDots = document.querySelectorAll('.nav-dot');
+    const sectionObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const idx = parseInt(entry.target.id.replace('section-', ''));
+                navDots.forEach((dot, i) => dot.classList.toggle('active', i === idx));
+            }
+        });
+    }, { threshold: 0.3 });
+    sections.forEach(s => sectionObserver.observe(s));
+
+    // Scroll Animations
+    const animObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                if (entry.target.id === 'dialogueContainer') {
+                    entry.target.querySelectorAll('.bubble').forEach(b => {
+                        setTimeout(() => {
+                            b.style.transition = 'all 0.6s ease-out';
+                            b.style.opacity = '1';
+                            b.style.transform = 'translateY(0)';
+                        }, parseFloat(b.dataset.delay) * 1000 + 300);
+                    });
+                }
+                if (entry.target.classList.contains('motivation-card')) {
+                    const fill = entry.target.querySelector('.motivation-bar-fill');
+                    if (fill) setTimeout(() => fill.style.width = fill.dataset.width, 300);
+                }
+            }
+        });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.fade-up, .fade-left, .fade-right, .card, .quote-block, .motivation-card, #dialogueContainer').forEach(el => animObserver.observe(el));
+
+    // ECharts
+    const charts = {};
+    const commonOption = {
+        backgroundColor: 'transparent',
+        textStyle: { fontFamily: 'Noto Sans SC' },
+        tooltip: {
+            trigger: 'axis',
+            backgroundColor: 'rgba(20,20,35,0.95)',
+            borderColor: 'rgba(107,140,255,0.3)',
+            textStyle: { color: '#e8e8f0' }
+        },
+        grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true }
+    };
+
+    // 1. Activity Chart
+    const activityChart = echarts.init(document.getElementById('activityChart'));
+    charts['activityChart'] = activityChart;
+    activityChart.setOption({
+        ...commonOption,
+        tooltip: { trigger: 'item', formatter: '{b}: {c}小时 ({d}%)' },
+        series: [{
+            type: 'pie',
+            radius: ['40%', '70%'],
+            itemStyle: { borderRadius: 10, borderColor: '#0a0a0f', borderWidth: 2 },
+            label: { color: '#e8e8f0', fontSize: 14, formatter: '{b}\n{c}小时' },
+            labelLine: { lineStyle: { color: 'rgba(160,160,184,0.3)' } },
+            data: [
+                { value: 6, name: '手机使用', itemStyle: { color: '#6b8cff' } },
+                { value: 3, name: '学习', itemStyle: { color: '#00d4aa' } },
+                { value: 6.8, name: '睡眠', itemStyle: { color: '#ff6b9d' } },
+                { value: 8.2, name: '其他活动', itemStyle: { color: '#606070' } }
+            ],
+            animationType: 'scale', animationEasing: 'elasticOut'
+        }]
+    });
+
+    // 2. Duration Chart
+    const durationChart = echarts.init(document.getElementById('durationChart'));
+    charts['durationChart'] = durationChart;
+    const durData = surveyData.phone_duration;
+    durationChart.setOption({
+        ...commonOption,
+        xAxis: { type: 'category', data: Object.keys(durData), axisLine: { lineStyle: { color: 'rgba(160,160,184,0.2)' } }, axisLabel: { color: '#a0a0b8', fontSize: 11 } },
+        yAxis: { type: 'value', axisLine: { show: false }, splitLine: { lineStyle: { color: 'rgba(160,160,184,0.1)' } }, axisLabel: { color: '#a0a0b8', formatter: '{value}%' } },
+        series: [{
+            type: 'bar',
+            data: Object.values(durData).map((v, i) => ({
+                value: v,
+                itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: ['#6b8cff', '#8b5cf6', '#ff6b9d', '#ff9f43', '#ffd700', '#00d4aa'][i] }, { offset: 1, color: ['#6b8cff88', '#8b5cf688', '#ff6b9d88', '#ff9f4388', '#ffd70088', '#00d4aa88'][i] }]) }
+            })),
+            barWidth: '60%',
+            label: { show: true, position: 'top', color: '#e8e8f0', formatter: '{c}%' }
+        }]
+    });
+
+    // 3. Heatmap
+    const heatmapChart = echarts.init(document.getElementById('heatmapChart'));
+    charts['heatmapChart'] = heatmapChart;
+    const slotData = surveyData.time_slot_data;
+    const freqLabels = ['从不', '偶尔', '有时', '经常'];
+    const freqMap = {'从不': 0, '偶尔': 1, '有时': 2, '经常': 3};
+    const hmData = [];
+    slotData.forEach((slot, x) => {
+        Object.entries(slot.counts).forEach(([freq, count]) => {
+            hmData.push([x, freqMap[freq], count]);
+        });
+    });
+    heatmapChart.setOption({
+        ...commonOption,
+        tooltip: {
+            trigger: 'item',
+            formatter: function(p) { return slotData[p.data[0]].slot + '<br/>' + freqLabels[p.data[1]] + ': ' + p.data[2] + '人'; },
+            backgroundColor: 'rgba(20,20,35,0.95)', borderColor: 'rgba(107,140,255,0.3)', textStyle: { color: '#e8e8f0' }
+        },
+        xAxis: { type: 'category', data: slotData.map(d => d.slot), axisLine: { lineStyle: { color: 'rgba(160,160,184,0.2)' } }, axisLabel: { color: '#a0a0b8', fontSize: 10, rotate: 30 } },
+        yAxis: { type: 'category', data: freqLabels, axisLine: { lineStyle: { color: 'rgba(160,160,184,0.2)' } }, axisLabel: { color: '#a0a0b8' } },
+        visualMap: { min: 0, max: 35, calculable: false, orient: 'horizontal', left: 'center', bottom: '0%', inRange: { color: ['#1a1a2e', '#3d3d5c', '#6b8cff', '#ff6b9d'] }, textStyle: { color: '#a0a0b8' } },
+        series: [{ type: 'heatmap', data: hmData, label: { show: true, color: '#e8e8f0', fontSize: 10 }, itemStyle: { borderColor: '#0a0a0f', borderWidth: 1 } }]
+    });
+
+    // 4. App Type
+    const appTypeChart = echarts.init(document.getElementById('appTypeChart'));
+    charts['appTypeChart'] = appTypeChart;
+    const appData = Object.entries(surveyData.app_usage).sort((a, b) => b[1] - a[1]);
+    appTypeChart.setOption({
+        ...commonOption,
+        xAxis: { type: 'value', max: 70, axisLine: { show: false }, splitLine: { lineStyle: { color: 'rgba(160,160,184,0.1)' } }, axisLabel: { color: '#a0a0b8', formatter: '{value}%' } },
+        yAxis: { type: 'category', data: appData.map(d => d[0]), axisLine: { lineStyle: { color: 'rgba(160,160,184,0.2)' } }, axisLabel: { color: '#a0a0b8' } },
+        series: [{
+            type: 'bar',
+            data: appData.map((d, i) => ({
+                value: d[1],
+                itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: '#6b8cff' }, { offset: 1, color: i < 2 ? '#ff6b9d' : '#00d4aa' }]) }
+            })),
+            barWidth: '50%',
+            label: { show: true, position: 'right', color: '#e8e8f0', formatter: '{c}%' }
+        }]
+    });
+
+    // 5. Specific App
+    const specificAppChart = echarts.init(document.getElementById('specificAppChart'));
+    charts['specificAppChart'] = specificAppChart;
+    const specData = Object.entries(surveyData.specific_app).sort((a, b) => b[1] - a[1]);
+    specificAppChart.setOption({
+        ...commonOption,
+        tooltip: { trigger: 'item', formatter: '{b}: {c}%' },
+        series: [{
+            type: 'pie',
+            radius: ['30%', '65%'],
+            roseType: 'radius',
+            itemStyle: { borderRadius: 8, borderColor: '#0a0a0f', borderWidth: 2 },
+            label: { color: '#e8e8f0', formatter: '{b}\n{c}%' },
+            data: specData.map((d, i) => ({ value: d[1], name: d[0], itemStyle: { color: ['#6b8cff', '#ff6b9d', '#00d4aa', '#ff9f43', '#ffd700', '#606070'][i] } })),
+            animationType: 'scale', animationEasing: 'elasticOut'
+        }]
+    });
+
+    // 6. Class Purpose
+    const classChart = echarts.init(document.getElementById('classChart'));
+    charts['classChart'] = classChart;
+    const classData = Object.entries(surveyData.class_purpose);
+    classChart.setOption({
+        ...commonOption,
+        tooltip: { trigger: 'item' },
+        series: [{
+            type: 'pie',
+            radius: ['35%', '65%'],
+            itemStyle: { borderRadius: 8, borderColor: '#0a0a0f', borderWidth: 2 },
+            label: { color: '#e8e8f0', formatter: p => p.name.replace(/（.*?）/g, '').substring(0, 6) + '\n' + p.value + '人 (' + p.percent + '%)' },
+            data: classData.map((d, i) => ({ value: d[1], name: d[0], itemStyle: { color: ['#ff6b9d', '#6b8cff', '#00d4aa', '#ff9f43', '#ffd700'][i] } }))
+        }]
+    });
+
+    // 7. Sleep & Wake
+    const sleepChart = echarts.init(document.getElementById('sleepChart'));
+    charts['sleepChart'] = sleepChart;
+    sleepChart.setOption({
+        ...commonOption,
+        xAxis: { type: 'category', data: Object.keys(surveyData.sleep_time), axisLine: { lineStyle: { color: 'rgba(160,160,184,0.2)' } }, axisLabel: { color: '#a0a0b8' } },
+        yAxis: { type: 'value', axisLine: { show: false }, splitLine: { lineStyle: { color: 'rgba(160,160,184,0.1)' } }, axisLabel: { color: '#a0a0b8', formatter: '{value}%' } },
+        series: [{
+            type: 'bar',
+            data: Object.values(surveyData.sleep_time).map(v => ({ value: v, itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: '#ff6b9d' }, { offset: 1, color: '#ff6b9d44' }]) } })),
+            barWidth: '50%',
+            label: { show: true, position: 'top', color: '#e8e8f0', formatter: '{c}%' }
+        }]
+    });
+
+    const wakeChart = echarts.init(document.getElementById('wakeChart'));
+    charts['wakeChart'] = wakeChart;
+    wakeChart.setOption({
+        ...commonOption,
+        xAxis: { type: 'category', data: Object.keys(surveyData.wake_time), axisLine: { lineStyle: { color: 'rgba(160,160,184,0.2)' } }, axisLabel: { color: '#a0a0b8' } },
+        yAxis: { type: 'value', axisLine: { show: false }, splitLine: { lineStyle: { color: 'rgba(160,160,184,0.1)' } }, axisLabel: { color: '#a0a0b8', formatter: '{value}%' } },
+        series: [{
+            type: 'bar',
+            data: Object.values(surveyData.wake_time).map(v => ({ value: v, itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: '#00d4aa' }, { offset: 1, color: '#00d4aa44' }]) } })),
+            barWidth: '50%',
+            label: { show: true, position: 'top', color: '#e8e8f0', formatter: '{c}%' }
+        }]
+    });
+
+    // 8. Phone vs Sleep
+    const phoneSleepChart = echarts.init(document.getElementById('phoneSleepChart'));
+    charts['phoneSleepChart'] = phoneSleepChart;
+    const psData = surveyData.phone_sleep;
+    const psCats = Object.keys(psData);
+    const sleepTimes = psCats.map(k => { const t = psData[k].入睡; return parseInt(t.split(':')[0]) + parseInt(t.split(':')[1]) / 60; });
+    const wakeTimes = psCats.map(k => { const t = psData[k].起床; return parseInt(t.split(':')[0]) + parseInt(t.split(':')[1]) / 60; });
+    phoneSleepChart.setOption({
+        ...commonOption,
+        legend: { data: ['入睡时间', '起床时间'], textStyle: { color: '#a0a0b8' } },
+        xAxis: { type: 'category', data: psCats, axisLine: { lineStyle: { color: 'rgba(160,160,184,0.2)' } }, axisLabel: { color: '#a0a0b8' } },
+        yAxis: { type: 'value', min: 0, max: 12, axisLine: { show: false }, splitLine: { lineStyle: { color: 'rgba(160,160,184,0.1)' } }, axisLabel: { color: '#a0a0b8', formatter: v => (v < 10 ? '0' : '') + Math.floor(v) + ':' + String(Math.round((v % 1) * 60)).padStart(2, '0') } },
+        series: [
+            { name: '入睡时间', type: 'line', data: sleepTimes, smooth: true, symbol: 'circle', symbolSize: 10, lineStyle: { color: '#ff6b9d', width: 3 }, itemStyle: { color: '#ff6b9d' }, areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(255,107,157,0.3)' }, { offset: 1, color: 'rgba(255,107,157,0)' }]) }, label: { show: true, color: '#ff6b9d', formatter: p => psData[psCats[p.dataIndex]].入睡 } },
+            { name: '起床时间', type: 'line', data: wakeTimes, smooth: true, symbol: 'circle', symbolSize: 10, lineStyle: { color: '#00d4aa', width: 3 }, itemStyle: { color: '#00d4aa' }, areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(0,212,170,0.3)' }, { offset: 1, color: 'rgba(0,212,170,0)' }]) }, label: { show: true, color: '#00d4aa', formatter: p => psData[psCats[p.dataIndex]].起床 } }
+        ],
+        animationDuration: 2000
+    });
+
+    // 9. Night Motivation
+    const nightChart = echarts.init(document.getElementById('nightChart'));
+    charts['nightChart'] = nightChart;
+    const nightData = Object.entries(surveyData.night_motivation);
+    nightChart.setOption({
+        ...commonOption,
+        xAxis: { type: 'value', axisLine: { show: false }, splitLine: { lineStyle: { color: 'rgba(160,160,184,0.1)' } }, axisLabel: { color: '#a0a0b8' } },
+        yAxis: { type: 'category', data: nightData.map(d => d[0].replace(/（.*?）/g, '').substring(0, 8)), axisLine: { lineStyle: { color: 'rgba(160,160,184,0.2)' } }, axisLabel: { color: '#a0a0b8', fontSize: 11 } },
+        series: [{
+            type: 'bar',
+            data: nightData.map(d => ({ value: d[1], itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: '#ff6b9d' }, { offset: 1, color: '#6b8cff' }]) } })),
+            barWidth: '50%',
+            label: { show: true, position: 'right', color: '#e8e8f0' }
+        }]
+    });
+
+    // 10. Motivation Ranking
+    const motivationChart = echarts.init(document.getElementById('motivationChart'));
+    charts['motivationChart'] = motivationChart;
+    const motData = surveyData.motivation_rank;
+    const motNames = Object.keys(motData);
+    const ranks = ['1', '2', '3', '4', '5'];
+    const rankColors = ['#ff6b9d', '#6b8cff', '#00d4aa', '#ff9f43', '#ffd700'];
+    motivationChart.setOption({
+        ...commonOption,
+        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+        legend: { data: ranks.map(r => '排名第' + r), textStyle: { color: '#a0a0b8' } },
+        xAxis: { type: 'category', data: motNames, axisLine: { lineStyle: { color: 'rgba(160,160,184,0.2)' } }, axisLabel: { color: '#a0a0b8' } },
+        yAxis: { type: 'value', axisLine: { show: false }, splitLine: { lineStyle: { color: 'rgba(160,160,184,0.1)' } }, axisLabel: { color: '#a0a0b8' } },
+        series: ranks.map((r, i) => ({
+            name: '排名第' + r,
+            type: 'bar',
+            stack: 'total',
+            data: motNames.map(m => motData[m][r]),
+            itemStyle: { color: rankColors[i] },
+            label: { show: true, position: 'inside', color: '#fff', fontSize: 10 }
+        }))
+    });
+
+    // 11. Pattern Chart
+    const patternChart = echarts.init(document.getElementById('patternChart'));
+    charts['patternChart'] = patternChart;
+    const patData = surveyData.app_patterns;
+    const patNames = Object.keys(patData);
+    const patTypes = ['全天候', '多次段', '单次段', '很少'];
+    const patColors = ['#ff6b9d', '#6b8cff', '#00d4aa', '#606070'];
+    patternChart.setOption({
+        ...commonOption,
+        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+        legend: { data: patTypes, textStyle: { color: '#a0a0b8' } },
+        xAxis: { type: 'category', data: patNames, axisLine: { lineStyle: { color: 'rgba(160,160,184,0.2)' } }, axisLabel: { color: '#a0a0b8' } },
+        yAxis: { type: 'value', axisLine: { show: false }, splitLine: { lineStyle: { color: 'rgba(160,160,184,0.1)' } }, axisLabel: { color: '#a0a0b8' } },
+        series: patTypes.map((t, i) => ({
+            name: t,
+            type: 'bar',
+            stack: 'total',
+            data: patNames.map(m => patData[m][t] || 0),
+            itemStyle: { color: patColors[i] },
+            label: { show: true, position: 'inside', color: '#fff', fontSize: 10 }
+        }))
+    });
+
+    // Keyword Cloud
+    const keywordCloud = document.getElementById('keywordCloud');
+    const keywords = surveyData.keywords;
+    const maxCount = Math.max(...Object.values(keywords));
+    const keywordColors = ['#6b8cff', '#ff6b9d', '#00d4aa', '#ff9f43', '#ffd700'];
+    Object.entries(keywords).forEach(([word, count], i) => {
+        const tag = document.createElement('div');
+        tag.className = 'keyword-tag';
+        const size = 0.8 + (count / maxCount) * 0.6;
+        tag.style.fontSize = size + 'rem';
+        tag.style.color = keywordColors[i % keywordColors.length];
+        tag.style.borderColor = keywordColors[i % keywordColors.length] + '44';
+        tag.innerHTML = word + '<span class="keyword-count">' + count + '</span>';
+        keywordCloud.appendChild(tag);
+    });
+
+    // Resize
+    window.addEventListener('resize', () => {
+        Object.values(charts).forEach(c => c.resize());
+    });
+    </script>
+</body>
+</html>
